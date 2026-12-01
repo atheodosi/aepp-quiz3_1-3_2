@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ΑΕΠΠ Γ' Λυκείου — Κεφάλαιο 3: Δεδομένα & Δομές Δεδομένων</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & SYSTEM THEME VARIABLES (100% Offline, No External Fonts)
+       ========================================================================== */
+    :root {
+      --bg-page: #f0f4f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-code: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --border-color: #e2e8f0;
+
+      /* Palette: Deep Blue, Teal, Amber */
+      --primary: #1e3a8a;       /* Deep Blue */
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --teal: #0d9488;          /* Teal */
+      --teal-hover: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #d97706;         /* Amber */
+      --amber-soft: #fef3c7;
+
+      /* Semantic Colors */
+      --success: #059669;
+      --success-bg: #d1fae5;
+      --success-border: #34d399;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-border: #f87171;
+
+      /* Team Colors */
+      --team-a: #1d4ed8;
+      --team-a-bg: #eff6ff;
+      --team-b: #0f766e;
+      --team-b-bg: #f0fdfa;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+      --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Explicit Dark Theme Class & System Preference Support */
+    body.dark-theme {
+      --bg-page: #0b1120;
+      --bg-card: #1e293b;
+      --bg-subtle: #0f172a;
+      --bg-code: #020617;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-light: #64748b;
+      --border-color: #334155;
+
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --teal: #14b8a6;
+      --teal-hover: #2dd4bf;
+      --teal-soft: rgba(20, 184, 166, 0.18);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.18);
+      --success-border: #059669;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.18);
+      --danger-border: #dc2626;
+
+      --team-a: #60a5fa;
+      --team-a-bg: rgba(59, 130, 246, 0.16);
+      --team-b: #2dd4bf;
+      --team-b-bg: rgba(20, 184, 166, 0.16);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 880px;
+      margin: auto;
+    }
+
+    /* ==========================================================================
+       3. HEADER BAR
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 12px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+      min-height: 40px;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-btn.active-pill {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Speech / TTS Buttons & Visualizer */
+    .tts-btn {
+      background: var(--teal-soft);
+      border: 1px solid var(--teal);
+      color: var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: var(--transition);
+      min-height: 38px;
+    }
+
+    .tts-btn:hover {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    .tts-btn.speaking {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+      animation: pulseSpeaking 1.2s infinite;
+    }
+
+    @keyframes pulseSpeaking {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .tts-notice {
+      font-size: 0.82rem;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       4. CARDS & SCREENS
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       5. START SCREEN
+       ========================================================================== */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 22px;
+    }
+
+    .topics-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .topic-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .mode-card {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-card.solo:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-card.duel:hover {
+      border-color: var(--teal);
+    }
+
+    .mode-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mode-card.solo .mode-icon {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .mode-card.duel .mode-icon {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .mode-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .mode-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .mode-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .mode-card.solo .mode-cta {
+      color: var(--primary);
+    }
+
+    .mode-card.duel .mode-cta {
+      color: var(--teal);
+    }
+
+    /* ==========================================================================
+       6. QUIZ SCREEN: HUD, PROGRESS & TEAMS
+       ========================================================================== */
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .q-counter {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .hud-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge-score {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge-streak {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge-timer {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Duel Scoreboard */
+    .duel-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .team-box {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      opacity: 0.65;
+    }
+
+    .team-box.active-a {
+      opacity: 1;
+      border-color: var(--team-a);
+      background: var(--team-a-bg);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .team-box.active-b {
+      opacity: 1;
+      border-color: var(--team-b);
+      background: var(--team-b-bg);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .team-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .turn-indicator {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #ffffff;
+    }
+
+    .team-pts {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--teal));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Question Area */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .question-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag-section {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .tag-type {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .code-snippet {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      overflow-x: auto;
+      border-left: 4px solid var(--amber);
+      line-height: 1.5;
+    }
+
+    /* Options */
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    .options-list.tf-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 540px) {
+      .options-list.tf-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 20px 16px;
+      }
+      .hero-title {
+        font-size: 1.4rem;
+      }
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: var(--transition);
+      min-height: 52px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateX(3px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      color: var(--primary);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--text-main);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--text-main);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .feedback-box.is-correct .feedback-title {
+      color: var(--success);
+    }
+
+    .feedback-box.is-wrong .feedback-title {
+      color: var(--danger);
+    }
+
+    .feedback-exp {
+      font-size: 0.93rem;
+      color: var(--text-main);
+    }
+
+    .next-row {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--teal));
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 24px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: var(--transition);
+      min-height: 46px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==========================================================================
+       7. RESULTS SCREEN & REVIEW
+       ========================================================================== */
+    .results-hero {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 22px;
+    }
+
+    .trophy-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--amber-soft);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .results-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .results-sub {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .review-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 22px;
+    }
+
+    .review-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--danger);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .review-item.ok {
+      border-left-color: var(--success);
+    }
+
+    .review-q {
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin-bottom: 6px;
+    }
+
+    .review-ans {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .review-exp {
+      font-size: 0.84rem;
+      color: var(--text-main);
+    }
+
+    .actions-center {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation / Status Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Inline SVG: Data Nodes Icon -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M10 6.5h4M17.5 10v4"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ΑΕΠΠ Γ' Λυκείου • Κεφάλαιο 3</div>
+          <div class="brand-subtitle">Δεδομένα & Δομές Δεδομένων (§§3.1–3.3)</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="btn-theme" class="icon-btn" type="button" title="Εναλλαγή Σκούρου / Ανοιχτού Φόντου">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Σκούρο Φόντο</span>
+        </button>
+        <button id="btn-autoread" class="icon-btn" type="button" title="Αυτόματη ηχητική εκφώνηση ερωτήσεων και απαντήσεων">
+          <span id="autoread-icon">🗣️</span>
+          <span id="autoread-label">Αυτόματη Ανάγνωση: ΟΧΙ</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Ενεργοποίηση/Απενεργοποίηση Ηχητικών Εφέ">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">Εφέ: ΝΑΙ</span>
+        </button>
+        <button id="btn-home" class="icon-btn hidden" type="button" title="Επιστροφή στην αρχική οθόνη">
+          <span>↺ Αρχική</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         SCREEN 1: START / MODE SELECTION
+         ====================================================================== -->
+    <main id="screen-start" class="card">
+      <div class="hero-badge">⚡ 100% Offline Διαδραστική Εξάσκηση</div>
+      <h1 class="hero-title">Δομές Δεδομένων και Αλγόριθμοι</h1>
+      <p class="hero-desc">
+        Ελέγξτε τις γνώσεις σας στις ενότητες <strong>§§3.1–3.3</strong> μέσα από 15 στοχευμένες ερωτήσεις Πολλαπλής Επιλογής και Σωστού/Λάθους.
+      </p>
+
+      <div class="topics-grid">
+        <span class="topic-pill">§3.1 Δεδομένα & Θεωρία Πληροφοριών</span>
+        <span class="topic-pill">Αναπαραστάσεις Byte (ASCII / ΕΛΟΤ 928)</span>
+        <span class="topic-pill">§3.2 Εξίσωση N. Wirth (1976)</span>
+        <span class="topic-pill">8 Βασικές Λειτουργίες</span>
+        <span class="topic-pill">Τηλεφωνικός Κατάλογος (1η & 2η Λύση)</span>
+        <span class="topic-pill">§3.3 Στατικές & Δυναμικές Δομές</span>
+      </div>
+
+      <div class="mode-grid">
+        <!-- Solo Mode -->
+        <button id="btn-start-solo" class="mode-card solo" type="button">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div class="mode-title">Ατομική Εξάσκηση</div>
+            </div>
+            <p class="mode-text">
+              Απαντήστε σε 15 ερωτήσεις με χρονομέτρηση, μπόνους σερί (streak) και αναλυτική επεξήγηση σε κάθε βήμα.
+            </p>
+          </div>
+          <div class="mode-cta">Έναρξη Ατομικού Παιχνιδιού →</div>
+        </button>
+
+        <!-- Team Duel Mode -->
+        <button id="btn-start-duel" class="mode-card duel" type="button">
+          <div>
+            <div class="mode-header">
+              <div class="mode-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div class="mode-title">Μονομαχία Ομάδων</div>
+            </div>
+            <p class="mode-text">
+              <strong>Ομάδα Α vs Ομάδα Β:</strong> Οι δύο ομάδες παίζουν εναλλάξ στον πίνακα της τάξης ή στον υπολογιστή για τη νίκη!
+            </p>
+          </div>
+          <div class="mode-cta">Έναρξη Μονομαχίας (14 Ερωτήσεις) →</div>
+        </button>
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         SCREEN 2: QUIZ GAMEPLAY
+         ====================================================================== -->
+    <section id="screen-quiz" class="card hidden" aria-live="polite">
+      <!-- Duel Scoreboard (visible only in Duel Mode) -->
+      <div id="duel-board" class="duel-board hidden">
+        <div id="team-a-box" class="team-box active-a">
+          <div>
+            <div class="team-name" style="color: var(--team-a);">
+              Ομάδα Α <span id="turn-a" class="turn-indicator">Σειρά της</span>
+            </div>
+          </div>
+          <div id="team-a-score" class="team-pts" style="color: var(--team-a);">0</div>
+        </div>
+        <div id="team-b-box" class="team-box">
+          <div>
+            <div class="team-name" style="color: var(--team-b);">
+              Ομάδα Β <span id="turn-b" class="turn-indicator hidden">Σειρά της</span>
+            </div>
+          </div>
+          <div id="team-b-score" class="team-pts" style="color: var(--team-b);">0</div>
+        </div>
+      </div>
+
+      <!-- HUD -->
+      <div class="hud-row">
+        <div id="q-counter" class="q-counter">Ερώτηση 1 από 15</div>
+        <div class="hud-badges">
+          <span id="solo-score-badge" class="badge badge-score">Βαθμοί: 0</span>
+          <span id="streak-badge" class="badge badge-streak">🔥 Σερί: 0</span>
+          <span id="timer-badge" class="badge badge-timer">⏱ 00:00</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <!-- Question Content -->
+      <div class="question-meta">
+        <div class="question-tags">
+          <span id="q-section" class="tag-section">§3.1 Δεδομένα</span>
+          <span id="q-type" class="tag-type">Πολλαπλής Επιλογής</span>
+        </div>
+        <button id="btn-speak-question" class="tts-btn" type="button" title="Ηχητική ανάγνωση της εκφώνησης και των επιλογών">
+          <span id="speak-q-icon">🔊</span>
+          <span id="speak-q-text">Ακρόαση Εκφώνησης</span>
+        </button>
+      </div>
+
+      <h2 id="q-text" class="question-text">Κείμενο ερώτησης...</h2>
+
+      <pre id="q-code" class="code-snippet hidden"></pre>
+
+      <div id="options-container" class="options-list"></div>
+
+      <!-- Instant Pedagogical Feedback -->
+      <div id="feedback-box" class="feedback-box hidden">
+        <div class="feedback-title">
+          <span id="feedback-title-text"></span>
+          <button id="btn-speak-answer" class="tts-btn" type="button" title="Ηχητική ανάγνωση της σωστής απάντησης και της εξήγησης">
+            <span id="speak-a-icon">🔊</span>
+            <span id="speak-a-text">Ακρόαση Απάντησης & Εξήγησης</span>
+          </button>
+        </div>
+        <p id="feedback-exp" class="feedback-exp"></p>
+      </div>
+
+      <!-- Friendly Speech Synthesis Warning Banner (if unsupported/no voice) -->
+      <div id="tts-warning" class="tts-notice hidden" role="status">
+        <span id="tts-warning-msg"></span>
+        <button type="button" class="icon-btn" style="min-height: 28px; padding: 2px 8px;" onclick="document.getElementById('tts-warning').classList.add('hidden')">✕</button>
+      </div>
+
+      <div id="next-row" class="next-row hidden">
+        <button id="btn-next" class="btn-primary" type="button">
+          <span id="btn-next-text">Επόμενη Ερώτηση</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: RESULTS & REVIEW
+         ====================================================================== -->
+    <section id="screen-results" class="card hidden">
+      <div class="results-hero">
+        <div class="trophy-circle">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+        </div>
+        <h2 id="res-title" class="results-title">Ολοκλήρωση Εξάσκησης!</h2>
+        <p id="res-sub" class="results-sub">Δείτε αναλυτικά την επίδοσή σας παρακάτω.</p>
+      </div>
+
+      <div id="res-stats" class="stats-grid"></div>
+
+      <h3 class="review-heading">Ανασκόπηση Απαντήσεων</h3>
+      <div id="review-list" class="review-list"></div>
+
+      <div class="actions-center">
+        <button id="btn-restart" class="btn-primary" type="button">↻ Παίξτε Ξανά</button>
+        <button id="btn-back-menu" class="icon-btn" type="button" style="min-height: 46px; padding: 12px 20px;">Αλλαγή Τρόπου Παιχνιδιού</button>
+      </div>
+    </section>
+
+    <footer>
+      Ανάπτυξη Εφαρμογών σε Προγραμματιστικό Περιβάλλον (Α.Ε.Π.Π.) • Εκπαιδευτικό Υλικό Κεφ. 3
+    </footer>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. QUESTION BANK (15 Questions strictly covering §§3.1–3.3)
+       ======================================================================== */
+    const QUESTIONS_BANK = [
+      {
+        section: "§3.1 Δεδομένα",
+        type: "mc",
+        question: "Ποιος από τους παρακάτω ορισμούς αποδίδει σωστά την έννοια των «δεδομένων» στην Πληροφορική;",
+        options: [
+          "Ακατέργαστα γεγονότα που αποτελούν μια αφαιρετική αναπαράσταση της πραγματικότητας.",
+          "Το τελικό αποτέλεσμα που προκύπτει πάντα μετά την εκτύπωση ενός προγράμματος.",
+          "Μόνο οι αριθμητικές τιμές που αποθηκεύονται στη μνήμη RAM του υπολογιστή.",
+          "Οι εντολές μιας γλώσσας προγραμματισμού υψηλού επιπέδου."
+        ],
+        answer: 0,
+        explanation: "Τα δεδομένα είναι μια αφαιρετική αναπαράσταση της πραγματικότητας (ακατέργαστα γεγονότα), των οποίων ο συσχετισμός και η επεξεργασία με αλγορίθμους παράγει πληροφορίες."
+      },
+      {
+        section: "§3.1 Θεωρία Πληροφοριών",
+        type: "mc",
+        question: "Με ποιο αντικείμενο ασχολείται ο κλάδος της Πληροφορικής που ονομάζεται «Θεωρία Πληροφοριών»;",
+        options: [
+          "Με τον σχεδιασμό γραφικών διεπαφών χρήστη (GUI).",
+          "Με τη μέτρηση, την κωδικοποίηση και τη μετάδοση της πληροφορίας.",
+          "Αποκλειστικά με την κατασκευή επεξεργαστών και σκληρών δίσκων.",
+          "Με τη συντακτική ανάλυση προγραμμάτων στη ΓΛΩΣΣΑ."
+        ],
+        answer: 1,
+        explanation: "Η Θεωρία Πληροφοριών είναι ο κλάδος της Πληροφορικής που ασχολείται με τη μέτρηση, την κωδικοποίηση και τη μετάδοση της πληροφορίας."
+      },
+      {
+        section: "§3.1 Αναπαραστάσεις Byte",
+        type: "mc",
+        question: "Έστω μια θέση μνήμης (1 byte) με περιεχόμενο 11110001. Ποιον χαρακτήρα αναπαριστά στον ελληνικό κώδικα ΕΛΟΤ 928;",
+        code: "Περιεχόμενο Byte: 11110001\n• ASCII 437  -> _\n• EBCDIC     -> 1\n• ΕΛΟΤ 928   -> ;",
+        options: [
+          "Τον χαρακτήρα 'Ω'",
+          "Τον χαρακτήρα 'ρ'",
+          "Τον χαρακτήρα 'Σ'",
+          "Τον χαρακτήρα 'α'"
+        ],
+        answer: 1,
+        explanation: "Το ίδιο byte (11110001) ερμηνεύεται διαφορετικά ανάλογα με το σύστημα κωδικοποίησης: στον κώδικα ΕΛΟΤ 928 αντιστοιχεί στον χαρακτήρα 'ρ' (ενώ στον ASCII 437 είναι '_' και στον EBCDIC είναι '1')."
+      },
+      {
+        section: "§3.1 Αναπαραστάσεις Byte",
+        type: "tf",
+        question: "Η ακολουθία bits 11110001 αντιστοιχεί στην τιμή 241 ως μη προσημασμένος ακέραιος στο δυαδικό σύστημα, ενώ ως προσημασμένος ακέραιος στο συμπλήρωμα ως προς 2 αντιστοιχεί στην τιμή -15.",
+        options: ["Σωστό", "Λάθος"],
+        answer: 0,
+        explanation: "Σωστό! Το 11110001 ισούται με 241 (μη προσημασμένο), -14 (συμπλήρωμα ως προς 1) και -15 (συμπλήρωμα ως προς 2)."
+      },
+      {
+        section: "§3.1 Η Πληροφορική & τα Δεδομένα",
+        type: "mc",
+        question: "Από ποιες τέσσερις (4) βασικές σκοπιές μελετά η Πληροφορική τα δεδομένα σύμφωνα με το σχολικό εγχειρίδιο;",
+        options: [
+          "Εισόδου, Επεξεργασίας, Εξόδου και Αποθήκευσης.",
+          "Υλικού, Γλωσσών Προγραμματισμού, Δομών Δεδομένων και Ανάλυσης Δεδομένων.",
+          "Ακεραίων, Πραγματικών, Χαρακτήρων και Λογικών μεταβλητών.",
+          "Σειριακής αναζήτησης, Δυαδικής αναζήτησης, Ταξινόμησης και Συγχώνευσης."
+        ],
+        answer: 1,
+        explanation: "Η Πληροφορική μελετά τα δεδομένα από τη σκοπιά: 1) του Υλικού, 2) των Γλωσσών Προγραμματισμού, 3) των Δομών Δεδομένων και 4) της Ανάλυσης Δεδομένων."
+      },
+      {
+        section: "§3.1 Εγγραφή & Αρχείο",
+        type: "mc",
+        question: "Πώς ονομάζονται τα επιμέρους στοιχεία από τα οποία αποτελείται μια «εγγραφή» (record) και τα οποία αποθηκεύουν χαρακτηριστικά (attributes);",
+        options: [
+          "Πεδία (fields)",
+          "Δείκτες (pointers)",
+          "Εντολές (statements)",
+          "Σταθερές (constants)"
+        ],
+        answer: 0,
+        explanation: "Μια εγγραφή (record) μπορεί να περιγράφει ένα είδος ή πρόσωπο και αποτελείται από πεδία (fields), τα οποία αποθηκεύουν χαρακτηριστικά (attributes)."
+      },
+      {
+        section: "§3.2 Εξίσωση N. Wirth",
+        type: "mc",
+        question: "Ποια διάσημη εξίσωση διατύπωσε ο Niklaus Wirth το 1976 για να αναδείξει ότι η δομή δεδομένων και ο αλγόριθμος είναι έννοιες συνυφασμένες;",
+        options: [
+          "Δεδομένα + Πληροφορίες = Γνώση",
+          "Αλγόριθμοι + Δομές Δεδομένων = Προγράμματα",
+          "Υλικό + Λογισμικό = Υπολογιστής",
+          "Είσοδος + Επεξεργασία = Έξοδος"
+        ],
+        answer: 1,
+        explanation: "Το 1976 ο Niklaus Wirth έγραψε το κλασικό βιβλίο «Algorithms + Data Structures = Programs» (Αλγόριθμοι + Δομές Δεδομένων = Προγράμματα)."
+      },
+      {
+        section: "§3.2 Δομή Δεδομένων",
+        type: "tf",
+        question: "Για κάθε δομή δεδομένων χρησιμοποιούνται υποχρεωτικά και οι οκτώ (8) βασικές λειτουργίες, χωρίς καμία εξαίρεση.",
+        options: ["Σωστό", "Λάθος"],
+        answer: 1,
+        explanation: "Λάθος! Σπάνια για κάποια δομή χρησιμοποιούνται και οι οκτώ λειτουργίες. Κάθε δομή πλεονεκτεί και μειονεκτεί σε σχέση με άλλες ως προς τις λειτουργίες αυτές."
+      },
+      {
+        section: "§3.2 Βασικές Λειτουργίες",
+        type: "mc",
+        question: "Ποια βασική λειτουργία των δομών δεδομένων συνίσταται στην πρόσβαση σε έναν κόμβο με σκοπό να εξετασθεί ή να τροποποιηθεί το περιεχόμενό του;",
+        options: [
+          "Προσπέλαση (access)",
+          "Συγχώνευση (merging)",
+          "Διαχωρισμός (separation)",
+          "Διαγραφή (deletion)"
+        ],
+        answer: 0,
+        explanation: "Η προσπέλαση (access) είναι η πρόσβαση σε έναν κόμβο με σκοπό να εξετασθεί ή να τροποποιηθεί το περιεχόμενό του."
+      },
+      {
+        section: "§3.2 Βασικές Λειτουργίες",
+        type: "mc",
+        question: "Ποια λειτουργία αποτελεί την αντίστροφη πράξη της «συγχώνευσης» (merging) δύο ή περισσότερων δομών;",
+        options: [
+          "Αντιγραφή (copying)",
+          "Διαγραφή (deletion)",
+          "Διαχωρισμός (separation)",
+          "Ταξινόμηση (sorting)"
+        ],
+        answer: 2,
+        explanation: "Ο διαχωρισμός (separation) αποτελεί την αντίστροφη πράξη της συγχώνευσης (merging)."
+      },
+      {
+        section: "§3.2 Τηλεφωνικός Κατάλογος (1η Λύση)",
+        type: "mc",
+        question: "Στην 1η λύση του προβλήματος εύρεσης τηλεφώνου (αταξινόμητη ακολουθία (Ο₁, Τ₁), ..., (Οₙ, Τₙ)), ποιο είναι το βασικό μειονέκτημα;",
+        options: [
+          "Δεν μπορεί να βρει ποτέ το τηλέφωνο αν βρίσκεται στην τελευταία θέση.",
+          "Αν οι συνδρομητές είναι πολλοί, ο αλγόριθμος σειριακής ανίχνευσης δεν είναι αποδοτικός.",
+          "Απαιτεί διπλάσια μνήμη από ό,τι οι συνδρομητές.",
+          "Λειτουργεί μόνο όταν τα ονόματα είναι γραμμένα με λατινικούς χαρακτήρες."
+        ],
+        answer: 1,
+        explanation: "Η ακολουθία ανιχνεύεται σειριακά από την αρχή μέχρι να βρεθεί το όνομα Οₖ, οπότε όταν οι συνδρομητές είναι πολλοί ο αλγόριθμος δεν είναι αποδοτικός."
+      },
+      {
+        section: "§3.2 Τηλεφωνικός Κατάλογος (2η Λύση)",
+        type: "mc",
+        question: "Στη 2η λύση του τηλεφωνικού καταλόγου με ευρετήριο αλφαβήτου (Α, n₁), ..., (Ω, n₂₄), τι αντιπροσωπεύει ο αριθμός nᵢ δίπλα σε ένα γράμμα;",
+        code: "Π.χ. στον πίνακα ευρετηρίου:\n(Β, 1), (Γ, 3), (Δ, 4), (Ε, 0), ..., (Μ, 10)",
+        options: [
+          "Το συνολικό πλήθος συνδρομητών που αρχίζουν από αυτό το γράμμα.",
+          "Τη θέση του πρώτου συνδρομητή στον ταξινομημένο κατάλογο του οποίου το όνομα αρχίζει από αυτό το γράμμα.",
+          "Τον κωδικό ASCII του αντίστοιχου γράμματος.",
+          "Τον μέσο όρο των τηλεφωνικών αριθμών της ομάδας."
+        ],
+        answer: 1,
+        explanation: "Το nᵢ δείχνει τη θέση του πρώτου συνδρομητή στην ταξινομημένη ακολουθία του οποίου το όνομα αρχίζει από το αντίστοιχο γράμμα (ενώ 0 σημαίνει ότι δεν υπάρχει κανένας)."
+      },
+      {
+        section: "§3.2 Τηλεφωνικός Κατάλογος (2η Λύση)",
+        type: "mc",
+        question: "Στον ταξινομημένο κατάλογο της 2ης λύσης, το ευρετήριο δίνει (Κ, 5) και (Λ, 9). Ποιες θέσεις θα ελεγχθούν το πολύ για να βρεθεί το όνομα «ΚΑΣ»;",
+        options: [
+          "Από τη θέση 1 έως τη θέση 5",
+          "Από τη θέση 5 έως τη θέση 8",
+          "Από τη θέση 5 έως τη θέση 9",
+          "Μόνο η θέση 10"
+        ],
+        answer: 1,
+        explanation: "Τα ονόματα που αρχίζουν από Κ ξεκινούν στη θέση 5 και τελειώνουν ακριβώς πριν την αρχή του Λ (θέση 9), δηλαδή στις θέσεις 5 έως 8."
+      },
+      {
+        section: "§3.3 Κατηγορίες Δομών Δεδομένων",
+        type: "tf",
+        question: "Στις στατικές δομές δεδομένων, το ακριβές μέγεθος της απαιτούμενης κύριας μνήμης καθορίζεται τη στιγμή του προγραμματισμού της και τα στοιχεία αποθηκεύονται σε συνεχόμενες θέσεις μνήμης.",
+        options: ["Σωστό", "Λάθος"],
+        answer: 0,
+        explanation: "Σωστό! Αυτός είναι ο ορισμός των στατικών δομών δεδομένων (όπως π.χ. οι πίνακες), σε αντίθεση με τις δυναμικές δομές."
+      },
+      {
+        section: "§3.3 Δυναμικές Δομές Δεδομένων",
+        type: "mc",
+        question: "Τι ισχύει για τη «δυναμική παραχώρηση μνήμης» (dynamic memory allocation) στις δυναμικές δομές δεδομένων;",
+        options: [
+          "Το μέγεθος της δομής παραμένει αυστηρά σταθερό καθ' όλη τη διάρκεια εκτέλεσης.",
+          "Ο αριθμός των κόμβων μεγαλώνει ή μικραίνει όταν εισάγονται ή διαγράφονται δεδομένα, και τα δεδομένα δεν αποθηκεύονται σε συνεχόμενες θέσεις μνήμης.",
+          "Τα δεδομένα αποθηκεύονται υποχρεωτικά σε συνεχόμενα κελιά μνήμης.",
+          "Δεν επιτρέπεται η διαγραφή κόμβων κατά την εκτέλεση του προγράμματος."
+        ],
+        answer: 1,
+        explanation: "Στις δυναμικές δομές δεδομένων ο αριθμός των κόμβων αυξομειώνεται δυναμικά κατά την εκτέλεση και οι κόμβοι βρίσκονται σε διάσπαρτες (μη συνεχόμενες) θέσεις μνήμης."
+      },
+      {
+        section: "§3.1 Κωδικοποίηση Web",
+        type: "mc",
+        question: "Γιατί σε ορισμένες ιστοσελίδες στο Διαδίκτυο εμφανίζονται ακατανόητοι χαρακτήρες (τα λεγόμενα «κινέζικα»);",
+        options: [
+          "Επειδή ο επεξεργαστής του υπολογιστή λειτουργεί σε οκταδικό σύστημα.",
+          "Λόγω ασυμβατότητας στην κωδικοποίηση χαρακτήρων (π.χ. διαφορετική κωδικοσελίδα μεταξύ αποστολέα και φυλλομετρητή).",
+          "Επειδή η μνήμη RAM είναι στατική και δεν χωρά ελληνικούς χαρακτήρες.",
+          "Επειδή χρησιμοποιήθηκε σειριακή αντί για τυχαία προσπέλαση αρχείου."
+        ],
+        answer: 1,
+        explanation: "Τα ίδια δυαδικά περιεχόμενα (bytes) αντιστοιχίζονται σε διαφορετικούς χαρακτήρες όταν χρησιμοποιείται διαφορετικό σύστημα κωδικοποίησης (π.χ. ΕΛΟΤ 928 αντί UTF-8 ή ASCII)."
+      }
+    ];
+
+    /* ========================================================================
+       2. THEME MANAGER (DARK / LIGHT MODE WITH LOCALSTORAGE)
+       ======================================================================== */
+    const btnTheme = document.getElementById("btn-theme");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.body.classList.add("dark-theme");
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Ανοιχτό Φόντο";
+      } else {
+        document.body.classList.remove("dark-theme");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Σκούρο Φόντο";
+      }
+      try {
+        localStorage.setItem("aepp_kef3_theme", isDark ? "dark" : "light");
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    (function initTheme() {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("aepp_kef3_theme");
+      } catch (e) {}
+      if (savedTheme === "dark") {
+        applyTheme(true);
+      } else if (savedTheme === "light") {
+        applyTheme(false);
+      } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        applyTheme(true);
+      }
+    })();
+
+    btnTheme.addEventListener("click", () => {
+      const currentlyDark = document.body.classList.contains("dark-theme");
+      applyTheme(!currentlyDark);
+    });
+
+    /* ========================================================================
+       3. TEXT-TO-SPEECH (GREEK VOICE SYNTHESIS VIA WEB SPEECH API)
+       ======================================================================== */
+    let autoReadEnabled = false;
+    let activeSpeechTarget = null; // "question" | "answer" | null
+    let greekVoice = null;
+
+    const btnAutoRead = document.getElementById("btn-autoread");
+    const btnSpeakQuestion = document.getElementById("btn-speak-question");
+    const btnSpeakAnswer = document.getElementById("btn-speak-answer");
+    const ttsWarning = document.getElementById("tts-warning");
+    const ttsWarningMsg = document.getElementById("tts-warning-msg");
+
+    function loadGreekVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      greekVoice =
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("el")) ||
+        voices.find((v) => v.name && v.name.toLowerCase().includes("greek")) ||
+        null;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadGreekVoice();
+      window.speechSynthesis.onvoiceschanged = loadGreekVoice;
+    }
+
+    function showTtsNotice(message) {
+      ttsWarningMsg.textContent = message;
+      ttsWarning.classList.remove("hidden");
+    }
+
+    function resetSpeechButtons() {
+      activeSpeechTarget = null;
+      btnSpeakQuestion.classList.remove("speaking");
+      document.getElementById("speak-q-icon").textContent = "🔊";
+      document.getElementById("speak-q-text").textContent = "Ακρόαση Εκφώνησης";
+
+      btnSpeakAnswer.classList.remove("speaking");
+      document.getElementById("speak-a-icon").textContent = "🔊";
+      document.getElementById("speak-a-text").textContent = "Ακρόαση Απάντησης & Εξήγησης";
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      resetSpeechButtons();
+    }
+
+    function speakGreekText(text, target) {
+      if (!("speechSynthesis" in window)) {
+        showTtsNotice("Ο φυλλομετρητής σας δεν υποστηρίζει ηχητική ανάγνωση κειμένου (Web Speech API).");
+        return;
+      }
+
+      // Toggle off if the same button is clicked while speaking
+      if (activeSpeechTarget === target && window.speechSynthesis.speaking) {
+        stopSpeech();
+        return;
+      }
+
+      stopSpeech();
+      loadGreekVoice();
+
+      if (!greekVoice && window.speechSynthesis.getVoices().length > 0) {
+        showTtsNotice("Δεν εντοπίστηκε εγκατεστημένη ελληνική φωνή (el-GR) στο σύστημα. Θα γίνει προσπάθεια ανάγνωσης με την προεπιλεγμένη φωνή.");
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "el-GR";
+      if (greekVoice) {
+        utterance.voice = greekVoice;
+      }
+      utterance.rate = 0.98;
+      utterance.pitch = 1.0;
+
+      utterance.onstart = () => {
+        activeSpeechTarget = target;
+        if (target === "question") {
+          btnSpeakQuestion.classList.add("speaking");
+          document.getElementById("speak-q-icon").textContent = "⏹";
+          document.getElementById("speak-q-text").textContent = "Διακοπή Ανάγνωσης";
+        } else if (target === "answer") {
+          btnSpeakAnswer.classList.add("speaking");
+          document.getElementById("speak-a-icon").textContent = "⏹";
+          document.getElementById("speak-a-text").textContent = "Διακοπή Ανάγνωσης";
+        }
+      };
+
+      utterance.onend = resetSpeechButtons;
+      utterance.onerror = () => {
+        resetSpeechButtons();
+        showTtsNotice("Δεν ήταν δυνατή η αναπαραγωγή φωνής εκτός σύνδεσης σε αυτή τη συσκευή.");
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function buildQuestionSpeechText(q) {
+      const letters = ["Α", "Β", "Γ", "Δ"];
+      let speech = `Ερώτηση ${currentIndex + 1}. ${q.question}. `;
+      if (q.type === "tf") {
+        speech += "Επιλογές: Σωστό, ή Λάθος.";
+      } else {
+        q.options.forEach((opt, idx) => {
+          speech += `Επιλογή ${letters[idx]}: ${opt}. `;
+        });
+      }
+      return speech;
+    }
+
+    function buildAnswerSpeechText(q, isCorrect) {
+      const prefix = isCorrect ? "Σωστή απάντηση! " : "Λάθος απάντηση. ";
+      return `${prefix}Η σωστή επιλογή είναι: ${q.options[q.answer]}. Επεξήγηση: ${q.explanation}`;
+    }
+
+    btnAutoRead.addEventListener("click", () => {
+      autoReadEnabled = !autoReadEnabled;
+      document.getElementById("autoread-icon").textContent = autoReadEnabled ? "🗣️" : "🔇";
+      document.getElementById("autoread-label").textContent = autoReadEnabled
+        ? "Αυτόματη Ανάγνωση: ΝΑΙ"
+        : "Αυτόματη Ανάγνωση: ΟΧΙ";
+      btnAutoRead.classList.toggle("active-pill", autoReadEnabled);
+
+      if (!autoReadEnabled) {
+        stopSpeech();
+      } else if (!screenQuiz.classList.contains("hidden") && activeQuestions[currentIndex]) {
+        const q = activeQuestions[currentIndex];
+        if (!answeredCurrent) {
+          speakGreekText(buildQuestionSpeechText(q), "question");
+        } else {
+          const lastEntry = userHistory[userHistory.length - 1];
+          speakGreekText(buildAnswerSpeechText(q, lastEntry ? lastEntry.isCorrect : true), "answer");
+        }
+      }
+    });
+
+    btnSpeakQuestion.addEventListener("click", () => {
+      const q = activeQuestions[currentIndex];
+      if (q) speakGreekText(buildQuestionSpeechText(q), "question");
+    });
+
+    btnSpeakAnswer.addEventListener("click", () => {
+      const q = activeQuestions[currentIndex];
+      const lastEntry = userHistory[userHistory.length - 1];
+      if (q) speakGreekText(buildAnswerSpeechText(q, lastEntry ? lastEntry.isCorrect : true), "answer");
+    });
+
+    /* ========================================================================
+       4. WEB AUDIO API SYNTHESIZER (Offline Sound Effects, Zero External Files)
+       ======================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);       // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(155, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === "finish") {
+          osc.type = "sine";
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+          });
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+          osc.start(now);
+          osc.stop(now + 0.55);
+        }
+      } catch (e) {
+        // Fallback silently if AudioContext is blocked
+      }
+    }
+
+    /* ========================================================================
+       3. GAME STATE & CONTROLLER
+       ======================================================================== */
+    let gameMode = "solo"; // "solo" | "duel"
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let soloScore = 0;
+    let streak = 0;
+    let maxStreak = 0;
+    let teamAScore = 0;
+    let teamBScore = 0;
+    let currentTeam = "A"; // "A" | "B"
+    let answeredCurrent = false;
+    let userHistory = [];
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+
+    // DOM Elements
+    const screenStart = document.getElementById("screen-start");
+    const screenQuiz = document.getElementById("screen-quiz");
+    const screenResults = document.getElementById("screen-results");
+    const btnHome = document.getElementById("btn-home");
+    const btnSound = document.getElementById("btn-sound");
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      elapsedSeconds = 0;
+      document.getElementById("timer-badge").textContent = "⏱ 00:00";
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        document.getElementById("timer-badge").textContent = `⏱ ${formatTime(elapsedSeconds)}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function showScreen(screen) {
+      stopSpeech();
+      screenStart.classList.add("hidden");
+      screenQuiz.classList.add("hidden");
+      screenResults.classList.add("hidden");
+      screen.classList.remove("hidden");
+
+      if (screen === screenStart) {
+        btnHome.classList.add("hidden");
+        stopTimer();
+      } else {
+        btnHome.classList.remove("hidden");
+      }
+    }
+
+    function startGame(mode) {
+      gameMode = mode;
+      const shuffled = shuffleArray(QUESTIONS_BANK);
+      // In Duel mode, use 14 questions so Team A and Team B get 7 questions each
+      activeQuestions = mode === "duel" ? shuffled.slice(0, 14) : shuffled;
+
+      currentIndex = 0;
+      soloScore = 0;
+      streak = 0;
+      maxStreak = 0;
+      teamAScore = 0;
+      teamBScore = 0;
+      currentTeam = "A";
+      userHistory = [];
+
+      // Configure HUD based on mode
+      const duelBoard = document.getElementById("duel-board");
+      const soloScoreBadge = document.getElementById("solo-score-badge");
+      const streakBadge = document.getElementById("streak-badge");
+
+      if (gameMode === "duel") {
+        duelBoard.classList.remove("hidden");
+        soloScoreBadge.classList.add("hidden");
+        streakBadge.classList.add("hidden");
+        updateDuelBoard();
+      } else {
+        duelBoard.classList.add("hidden");
+        soloScoreBadge.classList.remove("hidden");
+        streakBadge.classList.remove("hidden");
+        soloScoreBadge.textContent = "Βαθμοί: 0";
+        streakBadge.textContent = "🔥 Σερί: 0";
+      }
+
+      showScreen(screenQuiz);
+      startTimer();
+      renderQuestion();
+    }
+
+    function updateDuelBoard() {
+      document.getElementById("team-a-score").textContent = teamAScore;
+      document.getElementById("team-b-score").textContent = teamBScore;
+
+      const boxA = document.getElementById("team-a-box");
+      const boxB = document.getElementById("team-b-box");
+      const turnA = document.getElementById("turn-a");
+      const turnB = document.getElementById("turn-b");
+
+      if (currentTeam === "A") {
+        boxA.classList.add("active-a");
+        boxB.classList.remove("active-b");
+        turnA.classList.remove("hidden");
+        turnB.classList.add("hidden");
+      } else {
+        boxB.classList.add("active-b");
+        boxA.classList.remove("active-a");
+        turnB.classList.remove("hidden");
+        turnA.classList.add("hidden");
+      }
+    }
+
+    function renderQuestion() {
+      stopSpeech();
+      answeredCurrent = false;
+      const q = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+
+      document.getElementById("q-counter").textContent = `Ερώτηση ${currentIndex + 1} από ${total}`;
+      document.getElementById("progress-fill").style.width = `${(currentIndex / total) * 100}%`;
+
+      document.getElementById("q-section").textContent = q.section;
+      document.getElementById("q-type").textContent = q.type === "tf" ? "Σωστό / Λάθος" : "Πολλαπλής Επιλογής";
+      document.getElementById("q-text").textContent = q.question;
+
+      const codeEl = document.getElementById("q-code");
+      if (q.code) {
+        codeEl.textContent = q.code;
+        codeEl.classList.remove("hidden");
+      } else {
+        codeEl.classList.add("hidden");
+      }
+
+      // Reset Feedback & Next Button
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.add("hidden");
+      feedbackBox.classList.remove("is-correct", "is-wrong");
+      document.getElementById("next-row").classList.add("hidden");
+
+      // Render Options
+      const container = document.getElementById("options-container");
+      container.innerHTML = "";
+      container.className = q.type === "tf" ? "options-list tf-grid" : "options-list";
+
+      const letters = ["Α", "Β", "Γ", "Δ"];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `
+          <span class="option-letter">${q.type === "tf" ? (idx === 0 ? "Σ" : "Λ") : letters[idx]}</span>
+          <span>${optText}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(idx, btn));
+        container.appendChild(btn);
+      });
+
+      if (autoReadEnabled) {
+        speakGreekText(buildQuestionSpeechText(q), "question");
+      }
+    }
+
+    function handleAnswer(selectedIndex, selectedBtn) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      stopSpeech();
+
+      const q = activeQuestions[currentIndex];
+      const isCorrect = selectedIndex === q.answer;
+      const allBtns = document.querySelectorAll(".option-btn");
+
+      allBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      let earnedPoints = 0;
+
+      if (isCorrect) {
+        playTone("correct");
+        if (gameMode === "solo") {
+          streak++;
+          if (streak > maxStreak) maxStreak = streak;
+          const bonus = streak >= 3 ? 20 : 0;
+          earnedPoints = 100 + bonus;
+          soloScore += earnedPoints;
+          document.getElementById("solo-score-badge").textContent = `Βαθμοί: ${soloScore}`;
+          document.getElementById("streak-badge").textContent = `🔥 Σερί: ${streak}`;
+        } else {
+          earnedPoints = 10;
+          if (currentTeam === "A") {
+            teamAScore += earnedPoints;
+          } else {
+            teamBScore += earnedPoints;
+          }
+          updateDuelBoard();
+        }
+      } else {
+        playTone("wrong");
+        if (gameMode === "solo") {
+          streak = 0;
+          document.getElementById("streak-badge").textContent = "🔥 Σερί: 0";
+        }
+      }
+
+      // Record History
+      userHistory.push({
+        question: q.question,
+        userAnswer: q.options[selectedIndex],
+        correctAnswer: q.options[q.answer],
+        isCorrect: isCorrect,
+        explanation: q.explanation,
+        team: gameMode === "duel" ? `Ομάδα ${currentTeam}` : null
+      });
+
+      // Show Feedback
+      const feedbackBox = document.getElementById("feedback-box");
+      const feedbackTitleText = document.getElementById("feedback-title-text");
+      const feedbackExp = document.getElementById("feedback-exp");
+
+      feedbackBox.classList.remove("hidden");
+      if (isCorrect) {
+        feedbackBox.classList.add("is-correct");
+        const bonusTxt = gameMode === "solo" && streak >= 3 ? ` (+20 μπόνους σερί!)` : "";
+        feedbackTitleText.textContent = `✓ Σωστή Απάντηση! (+${earnedPoints} βαθμοί${bonusTxt})`;
+      } else {
+        feedbackBox.classList.add("is-wrong");
+        feedbackTitleText.textContent = `✕ Λάθος Απάντηση — Σωστό: «${q.options[q.answer]}»`;
+      }
+      feedbackExp.textContent = q.explanation;
+
+      if (autoReadEnabled) {
+        speakGreekText(buildAnswerSpeechText(q, isCorrect), "answer");
+      }
+
+      // Update Progress Bar & Next Button
+      document.getElementById("progress-fill").style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
+      const btnNextText = document.getElementById("btn-next-text");
+      btnNextText.textContent = currentIndex + 1 < activeQuestions.length ? "Επόμενη Ερώτηση" : "Προβολή Αποτελεσμάτων";
+      document.getElementById("next-row").classList.remove("hidden");
+    }
+
+    function nextStep() {
+      if (currentIndex + 1 < activeQuestions.length) {
+        currentIndex++;
+        if (gameMode === "duel") {
+          currentTeam = currentTeam === "A" ? "B" : "A";
+          updateDuelBoard();
+        }
+        renderQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      stopTimer();
+      playTone("finish");
+      showScreen(screenResults);
+
+      const resTitle = document.getElementById("res-title");
+      const resSub = document.getElementById("res-sub");
+      const resStats = document.getElementById("res-stats");
+      const total = activeQuestions.length;
+      const correctCount = userHistory.filter((h) => h.isCorrect).length;
+
+      if (gameMode === "solo") {
+        const pct = Math.round((correctCount / total) * 100);
+        if (pct >= 85) {
+          resTitle.textContent = "Άριστη Επίδοση!";
+          resSub.textContent = "Έχετε κατανοήσει σε βάθος τις έννοιες των §§3.1–3.3.";
+        } else if (pct >= 60) {
+          resTitle.textContent = "Πολύ Καλή Προσπάθεια!";
+          resSub.textContent = "Ελέγξτε τις επεξηγήσεις παρακάτω για όσες ερωτήσεις δυσκολευτήκατε.";
+        } else {
+          resTitle.textContent = "Καλή Αρχή — Χρειάζεται Επανάληψη";
+          resSub.textContent = "Μελετήστε ξανά τις διαφάνειες της ενότητας §§3.1–3.3 και δοκιμάστε ξανά!";
+        }
+
+        resStats.innerHTML = `
+          <div class="stat-card">
+            <div class="stat-val">${soloScore}</div>
+            <div class="stat-lbl">Συνολικοί Βαθμοί</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${correctCount} / ${total}</div>
+            <div class="stat-lbl">Σωστές Απαντήσεις (${pct}%)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">🔥 ${maxStreak}</div>
+            <div class="stat-lbl">Μεγαλύτερο Σερί</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${formatTime(elapsedSeconds)}</div>
+            <div class="stat-lbl">Συνολικός Χρόνος</div>
+          </div>
+        `;
+      } else {
+        if (teamAScore > teamBScore) {
+          resTitle.textContent = "🏆 Νικήτρια η Ομάδα Α!";
+          resSub.textContent = `Η Ομάδα Α επικράτησε με ${teamAScore} έναντι ${teamBScore} βαθμών.`;
+        } else if (teamBScore > teamAScore) {
+          resTitle.textContent = "🏆 Νικήτρια η Ομάδα Β!";
+          resSub.textContent = `Η Ομάδα Β επικράτησε με ${teamBScore} έναντι ${teamAScore} βαθμών.`;
+        } else {
+          resTitle.textContent = "🤝 Ισοπαλία!";
+          resSub.textContent = `Και οι δύο ομάδες συγκέντρωσαν από ${teamAScore} βαθμούς!`;
+        }
+
+        resStats.innerHTML = `
+          <div class="stat-card">
+            <div class="stat-val" style="color: var(--team-a);">${teamAScore}</div>
+            <div class="stat-lbl">Βαθμοί Ομάδας Α</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color: var(--team-b);">${teamBScore}</div>
+            <div class="stat-lbl">Βαθμοί Ομάδας Β</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${correctCount} / ${total}</div>
+            <div class="stat-lbl">Συνολικές Σωστές</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${formatTime(elapsedSeconds)}</div>
+            <div class="stat-lbl">Διάρκεια Μονομαχίας</div>
+          </div>
+        `;
+      }
+
+      // Render Answer Review List
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      userHistory.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = item.isCorrect ? "review-item ok" : "review-item";
+        const teamPrefix = item.team ? `[${item.team}] ` : "";
+        div.innerHTML = `
+          <div class="review-q">${index + 1}. ${teamPrefix}${item.question}</div>
+          <div class="review-ans">
+            Η απάντησή σας: <strong>${item.userAnswer}</strong> ${item.isCorrect ? "✅" : `❌ (Σωστό: <strong>${item.correctAnswer}</strong>)`}
+          </div>
+          <div class="review-exp">💡 ${item.explanation}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+
+    /* ========================================================================
+       4. EVENT LISTENERS
+       ======================================================================== */
+    document.getElementById("btn-start-solo").addEventListener("click", () => startGame("solo"));
+    document.getElementById("btn-start-duel").addEventListener("click", () => startGame("duel"));
+    document.getElementById("btn-next").addEventListener("click", nextStep);
+    document.getElementById("btn-restart").addEventListener("click", () => startGame(gameMode));
+    document.getElementById("btn-back-menu").addEventListener("click", () => showScreen(screenStart));
+    btnHome.addEventListener("click", () => showScreen(screenStart));
+
+    btnSound.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-icon").textContent = soundEnabled ? "🔊" : "🔇";
+      document.getElementById("sound-label").textContent = soundEnabled ? "Εφέ: ΝΑΙ" : "Εφέ: ΟΧΙ";
+    });
+  </script>
+</body>
+</html>
